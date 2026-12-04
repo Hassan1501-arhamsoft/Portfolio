@@ -3,10 +3,13 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Film,
+  Image as ImageIcon,
   ImageOff,
   Layers,
   Maximize2,
   Network,
+  Play,
   Sparkles,
   X,
 } from "lucide-react";
@@ -72,6 +75,7 @@ export function ProjectCard({
 
   const stackList = project.stack || [];
   const archCount = project.architecture?.length || 0;
+  const hasVideo = Boolean(project.video);
 
   const preloadProjectImage = () => {
     if (preloadedRef.current || !project.image) return;
@@ -102,7 +106,9 @@ export function ProjectCard({
       role="button"
       tabIndex={0}
       aria-expanded={isActive}
-      aria-label={`${project.title} — Click to inspect architecture and weave ${stackList.length} stack nodes`}
+      aria-label={`${project.title} — Click to ${
+        hasVideo ? "watch demo video, " : ""
+      }inspect architecture and weave ${stackList.length} stack nodes`}
       onClick={() => onSelect?.(project, index)}
       onKeyDown={handleKeyDown}
       onMouseMove={handleMouseMove}
@@ -219,12 +225,12 @@ export function ProjectCard({
           </div>
         </div>
 
-        {/* Compact Visual Preview Banner (Keeps Orbital Ring Compact) */}
+        {/* Compact Visual Preview Banner ("Outside" Image with Video Demo Indicator) */}
         {project.image && !thumbFailed && (
           <div className="relative z-10 mb-2.5 h-16 sm:h-20 w-full rounded-lg overflow-hidden bg-[#060807] border border-white/[0.08] group-hover:border-[#47f59c]/35 transition-colors">
             <img
               src={project.image}
-              alt={`${project.title} screenshot`}
+              alt={`${project.title} preview`}
               width="640"
               height="360"
               loading="lazy"
@@ -234,12 +240,33 @@ export function ProjectCard({
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101316]/85 via-[#101316]/20 to-transparent"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101316]/85 via-[#101316]/25 to-transparent"
             />
-            <span className="pointer-events-none absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[9px] font-medium uppercase tracking-wider text-[#7efcc0] bg-[#060807]/85 border border-[#47f59c]/25">
-              <Maximize2 className="w-2.5 h-2.5 text-[#47f59c]" />
-              <span>Preview</span>
-            </span>
+
+            {hasVideo ? (
+              <>
+                {/* Centered Mint Play Reticle */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-7 h-7 rounded-full bg-[#060807]/85 text-[#47f59c] border border-[#47f59c]/75 shadow-[0_0_16px_rgba(71,245,156,0.45)] group-hover:scale-110 group-hover:bg-[#47f59c] group-hover:text-zinc-950 transition-all duration-300"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                </span>
+
+                {/* Bottom-Right Video Demo Badge */}
+                <span className="pointer-events-none absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[9px] font-semibold uppercase tracking-wider text-[#7efcc0] bg-[#060807]/90 border border-[#47f59c]/40">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#47f59c] animate-pulse" />
+                  <span>
+                    Demo{project.videoDuration ? ` · ${project.videoDuration}` : ""}
+                  </span>
+                </span>
+              </>
+            ) : (
+              <span className="pointer-events-none absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[9px] font-medium uppercase tracking-wider text-[#7efcc0] bg-[#060807]/85 border border-[#47f59c]/25">
+                <Maximize2 className="w-2.5 h-2.5 text-[#47f59c]" />
+                <span>Preview</span>
+              </span>
+            )}
           </div>
         )}
 
@@ -265,8 +292,17 @@ export function ProjectCard({
           </div>
 
           <span className="shrink-0 inline-flex items-center gap-1 font-mono text-[10px] font-medium tracking-wider uppercase text-[#47f59c] opacity-85 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
-            <Network className="w-2.5 h-2.5" />
-            <span>Inspect →</span>
+            {hasVideo ? (
+              <>
+                <Play className="w-2.5 h-2.5 fill-current" />
+                <span>Watch →</span>
+              </>
+            ) : (
+              <>
+                <Network className="w-2.5 h-2.5" />
+                <span>Inspect →</span>
+              </>
+            )}
           </span>
         </div>
       </div>
@@ -275,7 +311,7 @@ export function ProjectCard({
 }
 
 /**
- * Expanded Project Architecture + Image Preview + Interactive Tech-Stack Spider-Nest Modal
+ * Expanded Project Architecture + Video Demo / Image Preview + Interactive Tech-Stack Spider-Nest Modal
  */
 export function ProjectSpiderNestModal({
   projects = [],
@@ -285,14 +321,29 @@ export function ProjectSpiderNestModal({
 }) {
   const [hoverState, setHoverState] = useState({ forIndex: null, node: null });
   const [failedImageIndex, setFailedImageIndex] = useState(null);
+  const [failedVideoIndex, setFailedVideoIndex] = useState(null);
   const [zoomedIndex, setZoomedIndex] = useState(null);
+  const [mediaModeState, setMediaModeState] = useState({
+    forIndex: null,
+    mode: "video",
+  });
+
   const hoveredNode =
     hoverState.forIndex === activeIndex ? hoverState.node : null;
   const hasImageError = failedImageIndex === activeIndex;
-  const isImageZoomed = zoomedIndex === activeIndex;
+  const hasVideoError = failedVideoIndex === activeIndex;
+  const isMediaZoomed = zoomedIndex === activeIndex;
 
   const project =
     typeof activeIndex === "number" ? projects[activeIndex] : null;
+
+  const canPlayVideo = Boolean(project?.video) && !hasVideoError;
+  const activeMediaMode =
+    !canPlayVideo
+      ? "image"
+      : mediaModeState.forIndex === activeIndex
+        ? mediaModeState.mode
+        : "video";
 
   useEffect(() => {
     if (!project) return;
@@ -302,17 +353,17 @@ export function ProjectSpiderNestModal({
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        if (isImageZoomed) {
+        if (isMediaZoomed) {
           setZoomedIndex(null);
         } else {
           onClose?.();
         }
         return;
       }
-      if (!isImageZoomed && e.key === "ArrowRight" && projects.length > 1) {
+      if (!isMediaZoomed && e.key === "ArrowRight" && projects.length > 1) {
         onSelectIndex?.((activeIndex + 1) % projects.length);
       }
-      if (!isImageZoomed && e.key === "ArrowLeft" && projects.length > 1) {
+      if (!isMediaZoomed && e.key === "ArrowLeft" && projects.length > 1) {
         onSelectIndex?.((activeIndex - 1 + projects.length) % projects.length);
       }
     };
@@ -326,14 +377,14 @@ export function ProjectSpiderNestModal({
     project,
     activeIndex,
     projects.length,
-    isImageZoomed,
+    isMediaZoomed,
     onClose,
     onSelectIndex,
   ]);
 
   const webNodes = useMemo(
     () => buildProjectWebNodes(project?.stack || []),
-    [project],
+    [project]
   );
 
   const { innerPolygonPoints, outerPolygonPoints, crossLinks } = useMemo(() => {
@@ -415,6 +466,13 @@ export function ProjectSpiderNestModal({
                       Core System
                     </span>
                   )}
+
+                  {canPlayVideo && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider rounded-full bg-white/[0.05] text-zinc-200 border border-white/[0.12]">
+                      <Film className="w-3 h-3 text-[#47f59c]" />
+                      Video Walkthrough
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="text-lg sm:text-2xl font-bold tracking-tight text-white mt-1">
@@ -491,58 +549,133 @@ export function ProjectSpiderNestModal({
           )}
         </div>
 
-        {/* Two-Column Body: Visual Preview + Architecture Specs + Interactive Stack Spider-Web */}
+        {/* Two-Column Body: Video/Image Stage + Architecture Specs + Interactive Stack Spider-Web */}
         <div className="grid lg:grid-cols-12 gap-6 p-5 sm:p-6">
-          {/* Left Column: Project Image Preview & System Architecture */}
+          {/* Left Column: Video Demo / Screenshot Switcher & System Architecture */}
           <div className="lg:col-span-6 flex flex-col space-y-4">
-            {project.image && (
-              <div className="relative rounded-2xl overflow-hidden bg-[#060807] border border-[#47f59c]/25 shadow-[inset_0_0_24px_rgba(71,245,156,0.05)]">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-2 left-2 z-20 w-2.5 h-2.5 border-t border-l border-[#47f59c]/80"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-2 right-2 z-20 w-2.5 h-2.5 border-b border-r border-[#47f59c]/80"
-                />
-
-                {!hasImageError ? (
-                  <button
-                    type="button"
-                    onClick={() => setZoomedIndex(activeIndex)}
-                    aria-label={`Expand ${project.title} preview image`}
-                    className="group/img relative block w-full aspect-[16/9] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47f59c]"
-                  >
-                    <img
-                      src={project.image}
-                      alt={`${project.title} preview`}
-                      width="1600"
-                      height="900"
-                      loading="lazy"
-                      decoding="async"
-                      onError={() => setFailedImageIndex(activeIndex)}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/img:scale-[1.03]"
-                    />
+            {(canPlayVideo || project.image) && (
+              <div>
+                {/* Media Mode Switcher Bar (Shown when both Video & Screenshot exist) */}
+                {canPlayVideo && project.image && (
+                  <div className="flex items-center justify-between gap-2 mb-2">
                     <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060807]/80 via-transparent to-transparent opacity-70 group-hover/img:opacity-90 transition-opacity"
-                    />
-                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[10px] font-medium text-zinc-100 bg-[#0b0e0d]/90 border border-[#47f59c]/40 backdrop-blur-md group-hover/img:text-[#47f59c] transition-colors">
+                      role="group"
+                      aria-label="Select project media view"
+                      className="inline-flex items-center gap-1 p-1 rounded-full bg-[#060807] border border-white/[0.09]"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={activeMediaMode === "video"}
+                        onClick={() =>
+                          setMediaModeState({
+                            forIndex: activeIndex,
+                            mode: "video",
+                          })
+                        }
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                          activeMediaMode === "video"
+                            ? "bg-[#47f59c] text-zinc-950"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                      >
+                        <Film className="w-3 h-3" />
+                        <span>Video Demo</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-pressed={activeMediaMode === "image"}
+                        onClick={() =>
+                          setMediaModeState({
+                            forIndex: activeIndex,
+                            mode: "image",
+                          })
+                        }
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                          activeMediaMode === "image"
+                            ? "bg-[#47f59c] text-zinc-950"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                      >
+                        <ImageIcon className="w-3 h-3" />
+                        <span>Screenshot</span>
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setZoomedIndex(activeIndex)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[10px] font-medium text-zinc-300 bg-white/[0.04] border border-white/[0.1] hover:text-[#47f59c] hover:border-[#47f59c]/40 transition-colors"
+                    >
                       <Maximize2 className="w-3 h-3 text-[#47f59c]" />
-                      <span>Expand View</span>
-                    </span>
-                  </button>
-                ) : (
-                  <div className="flex flex-col items-center justify-center w-full h-36 px-4 text-center bg-[radial-gradient(rgba(71,245,156,0.1)_1px,transparent_1px)] [background-size:16px_16px]">
-                    <ImageOff className="w-5 h-5 text-[#47f59c]/70 mb-1.5" />
-                    <span className="font-mono text-[11px] font-semibold text-zinc-300">
-                      Visual Preview Pending
-                    </span>
-                    <span className="font-mono text-[10px] text-zinc-500 mt-0.5 truncate max-w-full">
-                      Path: {project.image}
-                    </span>
+                      <span>Fullscreen</span>
+                    </button>
                   </div>
                 )}
+
+                {/* Main Media Chamber */}
+                <div className="relative rounded-2xl overflow-hidden bg-[#060807] border border-[#47f59c]/25 shadow-[inset_0_0_24px_rgba(71,245,156,0.05)]">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-2 left-2 z-20 w-2.5 h-2.5 border-t border-l border-[#47f59c]/80"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-2 right-2 z-20 w-2.5 h-2.5 border-b border-r border-[#47f59c]/80"
+                  />
+
+                  {activeMediaMode === "video" && canPlayVideo ? (
+                    <div className="relative w-full aspect-[16/9] bg-black">
+                      <video
+                        key={project.video}
+                        src={project.video}
+                        poster={project.image}
+                        controls
+                        autoPlay
+                        playsInline
+                        preload="metadata"
+                        onError={() => setFailedVideoIndex(activeIndex)}
+                        className="w-full h-full object-contain bg-black"
+                      />
+                    </div>
+                  ) : !hasImageError && project.image ? (
+                    <button
+                      type="button"
+                      onClick={() => setZoomedIndex(activeIndex)}
+                      aria-label={`Expand ${project.title} preview image`}
+                      className="group/img relative block w-full aspect-[16/9] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47f59c]"
+                    >
+                      <img
+                        src={project.image}
+                        alt={`${project.title} preview`}
+                        width="1600"
+                        height="900"
+                        loading="lazy"
+                        decoding="async"
+                        onError={() => setFailedImageIndex(activeIndex)}
+                        className="w-full h-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/img:scale-[1.03]"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060807]/80 via-transparent to-transparent opacity-70 group-hover/img:opacity-90 transition-opacity"
+                      />
+                      <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[10px] font-medium text-zinc-100 bg-[#0b0e0d]/90 border border-[#47f59c]/40 backdrop-blur-md group-hover/img:text-[#47f59c] transition-colors">
+                        <Maximize2 className="w-3 h-3 text-[#47f59c]" />
+                        <span>Expand View</span>
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center w-full h-36 px-4 text-center bg-[radial-gradient(rgba(71,245,156,0.1)_1px,transparent_1px)] [background-size:16px_16px]">
+                      <ImageOff className="w-5 h-5 text-[#47f59c]/70 mb-1.5" />
+                      <span className="font-mono text-[11px] font-semibold text-zinc-300">
+                        Visual Preview Pending
+                      </span>
+                      <span className="font-mono text-[10px] text-zinc-500 mt-0.5 truncate max-w-full">
+                        Path: {project.video || project.image}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -745,7 +878,7 @@ export function ProjectSpiderNestModal({
               type="button"
               onClick={() =>
                 onSelectIndex?.(
-                  (activeIndex - 1 + projects.length) % projects.length,
+                  (activeIndex - 1 + projects.length) % projects.length
                 )
               }
               aria-label="Previous project"
@@ -787,8 +920,8 @@ export function ProjectSpiderNestModal({
           </div>
         </div>
 
-        {/* Fullscreen Image Lightbox Overlay */}
-        {isImageZoomed && project.image && !hasImageError && (
+        {/* Fullscreen Lightbox Overlay (Supports Both Video Demo & Static Image) */}
+        {isMediaZoomed && (canPlayVideo || (project.image && !hasImageError)) && (
           <div
             onClick={() => setZoomedIndex(null)}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-[#050607]/95 backdrop-blur-2xl"
@@ -800,25 +933,41 @@ export function ProjectSpiderNestModal({
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08]">
                 <span className="font-mono text-xs font-semibold text-white truncate">
                   {project.title}
+                  {activeMediaMode === "video" && canPlayVideo
+                    ? " — Demo Walkthrough"
+                    : ""}
                 </span>
                 <button
                   type="button"
                   onClick={() => setZoomedIndex(null)}
-                  aria-label="Close expanded image"
+                  aria-label="Close expanded preview"
                   className="p-1.5 rounded-full text-zinc-400 bg-white/[0.05] hover:text-[#47f59c] transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <img
-                src={project.image}
-                alt={`${project.title} full preview`}
-                width="1600"
-                height="900"
-                loading="lazy"
-                decoding="async"
-                className="w-full max-h-[80vh] object-contain bg-[#060708]"
-              />
+
+              {activeMediaMode === "video" && canPlayVideo ? (
+                <video
+                  key={`zoom-${project.video}`}
+                  src={project.video}
+                  poster={project.image}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full max-h-[80vh] object-contain bg-[#060708]"
+                />
+              ) : (
+                <img
+                  src={project.image}
+                  alt={`${project.title} full preview`}
+                  width="1600"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full max-h-[80vh] object-contain bg-[#060708]"
+                />
+              )}
             </div>
           </div>
         )}

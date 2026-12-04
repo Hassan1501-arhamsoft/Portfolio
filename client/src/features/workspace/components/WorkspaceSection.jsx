@@ -23,7 +23,9 @@ export function WorkspaceSection() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [bubbleStyle, setBubbleStyle] = useState({
     left: 0,
+    top: 0,
     width: 0,
+    height: 0,
     opacity: 0,
   });
 
@@ -55,14 +57,16 @@ export function WorkspaceSection() {
     []
   );
 
-  // Sync top filter glass bubble
+  // Sync top filter glass bubble (2D coordinates so breakpoint shifts stay exact)
   const syncBubble = useCallback(() => {
     const activeBtn = buttonRefs.current[activeFilter];
     if (!activeBtn) return;
 
     setBubbleStyle({
       left: activeBtn.offsetLeft,
+      top: activeBtn.offsetTop,
       width: activeBtn.offsetWidth,
+      height: activeBtn.offsetHeight,
       opacity: 1,
     });
   }, [activeFilter]);
@@ -73,8 +77,12 @@ export function WorkspaceSection() {
 
     const observer = new ResizeObserver(syncBubble);
     if (filterTrackRef.current) observer.observe(filterTrackRef.current);
+    window.addEventListener('resize', syncBubble, { passive: true });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', syncBubble);
+    };
   }, [syncBubble]);
 
   // 60fps Album Coverflow Scroll Physics
@@ -215,30 +223,31 @@ export function WorkspaceSection() {
       id="workspace"
       className="py-20 lg:py-24 border-b border-slate-800/70 overflow-hidden"
     >
-      <div className="max-w-6xl px-6 mx-auto">
+      <div className="max-w-6xl px-4 sm:px-6 mx-auto">
         <SectionHeader
           eyebrow="Behind The Code"
           title="Workspace & Engineering Moments"
           subtitle="Snapshots and short clips from previous engineering roles, hardware prototype testing, and daily development sessions."
         />
 
-        {/* Sliding Glass Pill Filter Bar */}
-        <div className="flex justify-center mb-10 overflow-x-auto pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        {/* Responsive Sliding Glass Pill Filter Bar */}
+        <div className="flex justify-center mb-10">
           <div
             ref={filterTrackRef}
             role="group"
             aria-label="Filter workspace moments"
-            className="relative inline-flex items-center gap-1 p-1.5 rounded-full bg-[#0b120f]/90 border border-emerald-500/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_10px_28px_rgba(0,0,0,0.45)]"
+            className="relative grid grid-cols-3 sm:inline-flex items-center w-full max-w-md sm:w-auto sm:max-w-none gap-1 p-1 sm:p-1.5 rounded-full bg-[#0b120f]/90 border border-emerald-500/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_10px_28px_rgba(0,0,0,0.45)]"
           >
             {/* Active Glowing Glass Bubble */}
             <span
               aria-hidden="true"
               style={{
-                transform: `translate3d(${bubbleStyle.left}px, 0, 0)`,
+                transform: `translate3d(${bubbleStyle.left}px, ${bubbleStyle.top}px, 0)`,
                 width: `${bubbleStyle.width}px`,
+                height: `${bubbleStyle.height}px`,
                 opacity: bubbleStyle.opacity,
               }}
-              className="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-full bg-gradient-to-b from-emerald-400/25 via-emerald-500/10 to-emerald-500/5 border border-emerald-400/65 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_0_20px_rgba(52,211,153,0.35)] transition-[transform,width,opacity] duration-300 ease-out"
+              className="pointer-events-none absolute top-0 left-0 rounded-full bg-gradient-to-b from-emerald-400/25 via-emerald-500/10 to-emerald-500/5 border border-emerald-400/65 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_0_20px_rgba(52,211,153,0.35)] transition-[transform,width,height,opacity] duration-300 ease-out"
             />
 
             {WORKSPACE_FILTERS.map((filter) => {
@@ -258,20 +267,20 @@ export function WorkspaceSection() {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => handleFilterChange(filter)}
-                  className={`relative z-10 inline-flex items-center gap-2.5 px-4 py-2 text-xs font-mono tracking-wider uppercase rounded-full whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                  className={`relative z-10 inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-2 py-2 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-mono tracking-normal sm:tracking-wider uppercase rounded-full whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                     isActive
                       ? 'text-white font-bold'
                       : 'text-slate-400 font-medium hover:text-slate-200'
                   }`}
                 >
                   <Icon
-                    className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                    className={`hidden min-[400px]:inline-block w-3.5 h-3.5 shrink-0 transition-colors ${
                       isActive ? 'text-emerald-400' : 'text-slate-500'
                     }`}
                   />
                   <span>{filter}</span>
                   <span
-                    className={`px-2 py-0.5 text-[11px] font-mono font-bold rounded-full transition-colors ${
+                    className={`px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-mono font-bold rounded-full transition-colors ${
                       isActive
                         ? 'bg-emerald-400 text-slate-950 shadow-[0_0_10px_rgba(52,211,153,0.4)]'
                         : 'bg-slate-800/90 text-slate-300 border border-slate-700/70'

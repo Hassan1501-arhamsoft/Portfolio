@@ -12,6 +12,7 @@ import smartrain from '../../../assets/images/RainShalterproject.webp';
 import smartParking from '../../../assets/images/smartparkingsystem.webp';
 import blinkstick from '../../../assets/images/blindstick.webp';
 import smartDustbin from '../../../assets/images/smartdustbin.webp';
+import chatapp from '../../../assets/images/1to1chatapp.webp';
 
 export const PROJECT_CATEGORIES = [
   'All',
@@ -27,6 +28,8 @@ export const PROJECTS_DATA = [
     category: 'AI & RAG',
     featured: true,
     image: chatbot,
+    video: '/projects/videos/chatbot3.webm',
+    videoDuration: '0:45',
     summary:
       'Production retrieval-augmented generation chatbot built on the MERN stack with hybrid vector-keyword retrieval, document-level ABAC security, and real-time token streaming.',
     architecture: [
@@ -44,33 +47,36 @@ export const PROJECTS_DATA = [
       'SSE Streaming',
     ],
     repoUrl: 'https://github.com/hassan42772',
-    liveUrl: null,
+    liveUrl: 'https://ai-chatbot-zeta-six-73.vercel.app/',
   },
   {
-    id: 'llm-judge-rag-evaluator',
-    title: 'Automated RAG Evaluation & Guardrails Suite',
-    category: 'AI & RAG',
+    id: 'one-to-one-realtime-chat',
+    title: 'Real-Time 1-to-1 Chat & WebRTC Calling App',
+    category: 'Real-Time & IoT',
     featured: true,
-    // Reuses `chatbot` temporarily so Vite compiles cleanly—replace with a dedicated screenshot when ready
-    image: chatbot,
+    
+    image: chatapp,
+    
+    video: '/projects/videos/1to1chatapp.webm',
+    videoDuration: null,
     summary:
-      'Automated LLM-as-a-Judge quality benchmarking and adversarial security suite validating retrieval recall, answer faithfulness, moderation filters, and ABAC data isolation.',
+      'Full-stack 1-to-1 messaging and peer-to-peer audio/video calling platform built with React, Node.js, Express, PostgreSQL, Socket.IO, and WebRTC.',
     architecture: [
-      'Built an automated Gemini API LLM-as-a-Judge pipeline scoring context recall and answer faithfulness across golden evaluation datasets, hitting 1.00 average scores.',
-      'Tests multi-layer safety defenses covering OpenAI moderation screening, direct/indirect prompt-injection guardrails, and query transformation edge cases.',
-      'Verifies Attribute-Based Access Control (ABAC) document isolation and role-gated administrative tool-calling boundaries across multi-department test personas.',
+      'Modeled relational user, conversation, and soft-deletion schemas in Neon PostgreSQL using Sequelize ORM with indexed pagination for infinite-scroll history.',
+      'Built an authenticated Socket.IO signaling layer to coordinate room presence, real-time messaging, and WebRTC SDP offer/answer and ICE candidate exchange.',
+      'Engineered direct peer-to-peer WebRTC audio and video calling with camera/mic stream toggles, remote track synchronization, and clean peer teardown.',
     ],
     stack: [
-      'Gemini API',
-      'LLM-as-a-Judge',
-      'OpenAI Moderation',
-      'Prompt Guardrails',
-      'ABAC Testing',
+      'React.js',
       'Node.js',
-      'Jest & Supertest',
+      'Express.js',
+      'PostgreSQL',
+      'Sequelize ORM',
+      'Socket.IO',
+      'WebRTC',
     ],
     repoUrl: 'https://github.com/hassan42772',
-    liveUrl: null,
+    liveUrl: 'https://chat-app-five-iota-dcdsysx02s.vercel.app/',
   },
   {
     id: 'social-media-mern',
@@ -78,6 +84,8 @@ export const PROJECTS_DATA = [
     category: 'Full-Stack',
     featured: true,
     image: facebook,
+    video: '/projects/videos/facebook_like_app.webm',
+    videoDuration: '0:40',
     summary:
       'Facebook-style social networking application supporting user profiles, dynamic newsfeeds, media posts, nested comments, reactions, and friend connections.',
     architecture: [
@@ -103,6 +111,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: true,
     image: smartParking,
+    video: null,
+    videoDuration: null,
     summary:
       'Hardware-to-cloud parking management platform pairing bay occupancy sensors and automated barrier gates with a live web monitoring interface.',
     architecture: [
@@ -128,6 +138,8 @@ export const PROJECTS_DATA = [
     category: 'Full-Stack',
     featured: true,
     image: expertTutor,
+    video: null,
+    videoDuration: null,
     summary:
       'Responsive React web application connecting students with verified subject tutors through multi-criteria search, profile comparisons, and session scheduling.',
     architecture: [
@@ -151,6 +163,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: smartDustbin,
+    video: null,
+    videoDuration: null,
     summary:
       'Automated waste bin combining ultrasonic hand-proximity lid actuation with multi-stage LED fill-level and operational status indicators.',
     architecture: [
@@ -174,6 +188,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: smartcar,
+    video: null,
+    videoDuration: null,
     summary:
       'Embedded robotic vehicle engineered for real-time ultrasonic obstacle detection, dynamic path rerouting, and wireless manual control.',
     architecture: [
@@ -198,6 +214,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: greenhouse,
+    video: null,
+    videoDuration: null,
     summary:
       'Closed-loop agricultural monitoring system regulating soil moisture, ambient temperature, and humidity to automate irrigation and ventilation.',
     architecture: [
@@ -222,6 +240,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: faultDetection,
+    video: null,
+    videoDuration: null,
     summary:
       'Microcontroller-based electrical diagnostic system that detects line-to-ground and line-to-line faults and calculates fault distance in kilometers.',
     architecture: [
@@ -246,6 +266,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: solarcleaner,
+    video: null,
+    videoDuration: null,
     summary:
       'Mechatronic maintenance rig engineered to clear dust buildup from photovoltaic panels on automated schedules to prevent efficiency loss.',
     architecture: [
@@ -270,6 +292,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: smartrain,
+    video: null,
+    videoDuration: null,
     summary:
       'Weather-responsive motorized canopy that deploys overhead cover automatically upon rainfall detection and retracts once dry conditions return.',
     architecture: [
@@ -293,6 +317,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: blinkstick,
+    video: null,
+    videoDuration: null,
     summary:
       'Assistive mobility cane delivering real-time audio and haptic proximity alerts for obstacles, stairs, and wet floor hazards.',
     architecture: [
@@ -316,6 +342,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: codetector,
+    video: null,
+    videoDuration: null,
     summary:
       'Embedded air-quality safety monitor tracking hazardous carbon monoxide concentrations and triggering automated exhaust ventilation and alarms.',
     architecture: [
@@ -340,6 +368,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: smartalram,
+    video: null,
+    videoDuration: null,
     summary:
       'Microcontroller-driven smart alarm unit integrating real-time clock scheduling, motion/presence detection, and physical disarm verification.',
     architecture: [
