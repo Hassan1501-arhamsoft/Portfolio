@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navbar } from '../features/navigation/components/Navbar';
 import { HeroSection } from '../features/hero/components/HeroSection';
 import { WallCrackIntro } from '../shared/components/WallCrackIntro';
+import { WorkspaceSection } from '../features/workspace/components/WorkspaceSection';
 
 const CustomCursor = lazy(() =>
   import('../shared/components/CustomCursor').then((m) => ({
@@ -59,6 +60,7 @@ export default function App() {
           <ExperienceSection />
           <ProjectsSection />
           <AchievementsSection />
+          <WorkspaceSection/>
           <ContactSection />
         </Suspense>
       </main>

@@ -15,6 +15,7 @@ export const NAV_ITEMS = [
   { id: 'experience', label: 'Experience', href: '#experience' },
   { id: 'projects', label: 'Projects', href: '#projects' },
   { id: 'achievements', label: 'Achievements', href: '#achievements' },
+  { id: 'workspace', label: 'Workspace', href: '#workspace' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
