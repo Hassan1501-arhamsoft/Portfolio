@@ -28,7 +28,7 @@ export const PROJECTS_DATA = [
     category: 'AI & RAG',
     featured: true,
     image: chatbot,
-    video: '/projects/videos/chatbot3.webm',
+    video: '/projects/videos/chatbot3.mp4',
     videoDuration: '0:45',
     summary:
       'Production retrieval-augmented generation chatbot built on the MERN stack with hybrid vector-keyword retrieval, document-level ABAC security, and real-time token streaming.',
@@ -57,7 +57,7 @@ export const PROJECTS_DATA = [
     
     image: chatapp,
     
-    video: '/projects/videos/1to1chatapp.webm',
+    video: '/projects/videos/1to1chatapp.mp4',
     videoDuration: null,
     summary:
       'Full-stack 1-to-1 messaging and peer-to-peer audio/video calling platform built with React, Node.js, Express, PostgreSQL, Socket.IO, and WebRTC.',
@@ -84,7 +84,7 @@ export const PROJECTS_DATA = [
     category: 'Full-Stack',
     featured: true,
     image: facebook,
-    video: '/projects/videos/facebook_like_app.webm',
+    video: '/projects/videos/facebook_like_app.mp4',
     videoDuration: '0:40',
     summary:
       'Facebook-style social networking application supporting user profiles, dynamic newsfeeds, media posts, nested comments, reactions, and friend connections.',
@@ -138,7 +138,7 @@ export const PROJECTS_DATA = [
     category: 'Full-Stack',
     featured: true,
     image: expertTutor,
-    video: null,
+    video: '/projects/videos/expertTutor.mp4',
     videoDuration: null,
     summary:
       'Responsive React web application connecting students with verified subject tutors through multi-criteria search, profile comparisons, and session scheduling.',
@@ -214,8 +214,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: greenhouse,
-    video: null,
-    videoDuration: null,
+    video: '/projects/videos/greenhouse.mp4',
+    videoDuration: '0:03',
     summary:
       'Closed-loop agricultural monitoring system regulating soil moisture, ambient temperature, and humidity to automate irrigation and ventilation.',
     architecture: [
@@ -266,8 +266,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: solarcleaner,
-    video: null,
-    videoDuration: null,
+    video: '/projects/videos/solarpannel.mp4',
+    videoDuration: '1:39',
     summary:
       'Mechatronic maintenance rig engineered to clear dust buildup from photovoltaic panels on automated schedules to prevent efficiency loss.',
     architecture: [
@@ -292,8 +292,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: smartrain,
-    video: null,
-    videoDuration: null,
+    video: '/projects/videos/rainshelter.mp4',
+    videoDuration: '1:31',
     summary:
       'Weather-responsive motorized canopy that deploys overhead cover automatically upon rainfall detection and retracts once dry conditions return.',
     architecture: [
@@ -342,8 +342,8 @@ export const PROJECTS_DATA = [
     category: 'Real-Time & IoT',
     featured: false,
     image: codetector,
-    video: null,
-    videoDuration: null,
+    video: '/projects/videos/smoke.mp4',
+    videoDuration: '0:23',
     summary:
       'Embedded air-quality safety monitor tracking hazardous carbon monoxide concentrations and triggering automated exhaust ventilation and alarms.',
     architecture: [
